@@ -1,70 +1,195 @@
-# Getting Started with Create React App
+## The Dojo – Project Collaboration App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React single-page application for lightweight team collaboration using Firebase Authentication, Cloud Firestore, and Cloud Storage. Users can sign up with a profile thumbnail, log in, and create projects with due dates, categories, and assigned teammates.
 
-## Available Scripts
+Built with Create React App, React Router v5, and Firebase v8 SDK.
 
-In the project directory, you can run:
+## Contents
+- **User Guide**: Getting started, core workflows, tips
+- **System Guide**: Architecture, modules, data model, rules, deployment
+- Scripts & tooling
+- Troubleshooting
 
-### `npm start`
+## Quick Start
+1) Prerequisites
+   - Node.js 14–18 and npm
+   - Firebase project with Authentication, Firestore, and Storage enabled
+2) Install
+   - `npm install`
+3) Configure Firebase
+   - Update `src/firebase/config.js` with your Firebase web config (or migrate to env variables, see Hardening section).
+4) Run locally
+   - `npm start` → `http://localhost:3000`
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## User Guide
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+### Sign up
+- Open the app and go to Sign up.
+- Provide email, password, display name, and a profile thumbnail.
+- Thumbnail must be an image and less than 100 KB (enforced in the UI).
 
-### `npm test`
+### Log in / Log out
+- Log in with email and password.
+- On login, your `users/{uid}` document is marked `online: true`.
+- On logout, it is updated to `online: false` and you are signed out.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Create a project
+- Navigate to Create Project.
+- Enter name, details, due date, select a category, and assign one or more users.
+- Submit to create a Firestore document in the `projects` collection.
 
-### `npm run build`
+Notes
+- Categories available by default: Design, Development, Testing, Production.
+- Projects store `assignedUsersList` with basic profile info so assigned users are visible even if their account data changes later.
+- Dashboard and Project detail pages are scaffolded and ready for further feature work.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## System Guide
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Tech Stack
+- React 17 (CRA), React Router v5
+- Firebase v8 (Auth, Firestore, Storage)
+- `react-select` for multi-select inputs
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Key Modules
+- `src/firebase/config.js`: Initializes Firebase app and exports `projectAuth`, `projectFirestore`, `projectStorage`, and `timestamp`.
+- `src/context/AuthContext.js`: Global auth state with `LOGIN`, `LOGOUT`, and `AUTH_IS_READY` events.
+- Hooks
+  - `useSignup()`: Creates user, uploads thumbnail to Storage (`thumbnails/{uid}/{fileName}`), updates profile, creates `users/{uid}` with `online`, `displayName`, `photoURL`.
+  - `useLogin()`: Signs in and sets `users/{uid}.online = true`.
+  - `useLogout()`: Sets `users/{uid}.online = false` and signs out.
+  - `useFirestore(collection)`: Adds and deletes documents with pending/success/error state.
+  - `useCollection(collection, query, orderBy)`: Live query with `onSnapshot` and memoized parameters.
+- Pages
+  - `pages/create/Create.js`: Full project creation flow.
+  - `pages/login/Login.js`, `pages/signup/Signup.js`: Auth forms.
+  - `pages/dashboard/Dashboard.js`, `pages/project/Project.js`: Scaffolds for listing and viewing projects.
 
-### `npm run eject`
+### Component/Data Flow (high level)
+1) Auth state initializes via `projectAuth.onAuthStateChanged` and is stored in `AuthContext`.
+2) Auth forms call `useSignup/useLogin/useLogout`, which update Firebase and dispatch context actions.
+3) Create Project uses `useCollection('users')` to load assignable users, builds a project object, and uses `useFirestore('projects')` to persist it.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### Data Model
+- Collection `users/{uid}`
+  - `displayName: string`
+  - `photoURL: string`
+  - `online: boolean`
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- Collection `projects/{projectId}`
+  - `name: string`
+  - `details: string`
+  - `dueDate: Timestamp`
+  - `category: 'design' | 'development' | 'testing' | 'production'`
+  - `createdBy: { id: string, displayName: string, photoURL?: string }`
+  - `assignedUsersList: Array<{ id: string, displayName: string, photoURL?: string }>`
+  - `comments: Array<...>` (reserved for future use)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+### Firestore and Storage Rules
+Current state
+- Firestore (`firestore.rules`) allows read/write to anyone until `2025-08-18` (temporary, not safe for production).
+- Storage (`storage.rules`) currently denies all reads and writes.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Recommended (baseline) rules for production
+Paste these into your Firebase console or local rules files and deploy. Adjust to your needs.
 
-## Learn More
+Firestore (conceptual example)
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return request.auth != null && request.auth.uid == userId; }
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update, delete: if isOwner(userId);
+    }
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+    match /projects/{projectId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isSignedIn() && (
+        request.resource.data.createdBy.id == request.auth.uid ||
+        (request.resource.data.assignedUsersList.where(u => u.id == request.auth.uid).size() > 0)
+      );
+    }
+  }
+}
+```
 
-### Code Splitting
+Storage (conceptual example)
+```
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() { return request.auth != null; }
+    match /thumbnails/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Hardening and configuration tips
+- Migrate secrets out of source: prefer `.env` with CRA-style vars (`REACT_APP_...`) and initialize Firebase from env.
+- Consider Firestore indexes if you add compound queries.
+- Validate thumbnail sizes on the server/rules (currently client-only).
 
-### Analyzing the Bundle Size
+### Environments and Deployment
+- Local development
+  - `npm start`
+- Build
+  - `npm run build`
+- Firebase Hosting
+  - Ensure `firebase-tools` installed: `npm i -g firebase-tools`
+  - Login and set default project: `firebase login` → `firebase use <project-id>`
+  - Deploy Hosting/Firestore/Storage:
+    - `firebase deploy --only hosting`
+    - `firebase deploy --only firestore`
+    - `firebase deploy --only storage`
+  - Hosting serves `build/` (see `firebase.json`), single-page app rewrites `/** → /index.html`.
+- Firestore location is set to `eur3`; create the database in that region to match or update `firebase.json`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Scripts & Tooling
+- `npm start`: Run dev server
+- `npm run build`: Production build to `build/`
+- `npm test`: CRA test runner (no custom tests yet)
+- `npm run eject`: Ejects CRA (irreversible)
 
-### Making a Progressive Web App
+Dependencies (major)
+- `react@17`, `react-router-dom@5.1`, `firebase@8.5`, `react-select@^5`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Project Structure
+```
+src/
+  components/        # Reusable UI (Avatar, Navbar, Sidebar, OnlineUsers)
+  context/           # AuthContext (global state)
+  firebase/          # Firebase initialization and exports
+  hooks/             # Custom hooks (auth, firestore, collection)
+  pages/             # Route pages (dashboard, create, project, login, signup)
+  index.js, App.js   # App bootstrap and routing
+```
 
-### Advanced Configuration
+## Troubleshooting
+- Permission denied (Firestore/Storage)
+  - Ensure you are signed in and rules permit the operation.
+  - Deploy updated rules with `firebase deploy --only firestore` or `--only storage`.
+- Thumbnails rejected
+  - Must be an image and < 100 KB.
+- React Router navigation
+  - Uses `useHistory` (v5). If you upgrade to v6, migrate to `useNavigate`.
+- Port already in use
+  - Set `PORT=3001` on Windows PowerShell: `$env:PORT=3001; npm start`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Roadmap Ideas
+- Project list and detail view (comments, status)
+- Role-based permissions and admin tooling
+- Activity feed and notifications
+- Tests (unit/integration) and CI/CD
 
-### Deployment
+## License
+MIT (or update to your preferred license)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
 
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
