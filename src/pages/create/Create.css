@@ -1,0 +1,94 @@
+.create-form {
+  max-width: 600px;
+  background: linear-gradient(135deg, #9f75cd, #394a68); /* bluish grad */
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin-left: 190px; /* adjust px value as needed */
+
+}
+
+.create-form .page-title {
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.create-form label {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.create-form span {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.create-form input,
+.create-form textarea,
+.create-form select {
+  width: 100%;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  outline: none;
+}
+
+.create-form input:focus,
+.create-form textarea:focus,
+.create-form select:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.create-form .btn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  font-weight: bold;
+  color: white;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.create-form .btn:hover {
+  background: rgba(7, 7, 29, 0.35);
+}
+/* Ensure react-select text is visible on white background */
+.create-form .react-select__control {
+  background-color: white !important;
+  color: black !important;
+}
+
+.create-form .react-select__single-value {
+  color: black !important;
+}
+
+.create-form .react-select__menu {
+  background-color: white !important;
+}
+
+.create-form .react-select__option {
+  color: black !important;
+  background-color: white !important;
+}
+
+/* Hover / Focused option */
+.create-form .react-select__option--is-focused {
+  background-color: #eee !important; /* light gray on hover */
+  color: black !important;
+}
+
+/* Selected option */
+.create-form .react-select__option--is-selected {
+  background-color: #ccc !important; /* darker gray when selected */
+  color: black !important;
+}

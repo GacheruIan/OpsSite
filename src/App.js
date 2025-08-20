@@ -7,11 +7,15 @@ import './App.css'
 // pages & components
 import Dashboard from './pages/dashboard/Dashboard'
 import Create from './pages/create/Create'
+import Tools from "./pages/tools/Tools";
+import About from './pages/about/About'
+import Home from './pages/home/Home'
 import Login from './pages/login/Login'
 import Signup from './pages/signup/Signup'
 import Project from './pages/project/Project'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
+import OnlineUsers from './components/OnlineUsers'
 
 function App() {
   const { authIsReady, user } = useAuthContext()
@@ -33,6 +37,18 @@ function App() {
                 {!user && <Redirect to="/login" />}
                 {user && <Create />}
               </Route>
+              <Route path="/home">
+                {!user && <Redirect to="/login" />}
+                {user && <Home />}
+              </Route>
+                <Route path="/about">
+                {!user && <Redirect to="/login" />}
+                {user && <About />}
+              </Route>
+              <Route path="/tools">
+                {!user && <Redirect to="/login" />}
+                {user && <Tools />}
+              </Route>
               <Route path="/projects/:id">
                 {!user && <Redirect to="/login" />}
                 {user && <Project />}
@@ -47,6 +63,7 @@ function App() {
               </Route>
             </Switch>
           </div>
+          {user && <OnlineUsers />} 
         </BrowserRouter>
       )}
     </div>

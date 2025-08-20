@@ -3,8 +3,6 @@ import 'firebase/auth';
 import 'firebase/firestore';
 import 'firebase/storage';
 
-
-
 const firebaseConfig = {
   apiKey: "AIzaSyA66k3rt5_lPu9IEPFQUJ0_gthvC67FQNk",
   authDomain: "opssite-5017c.firebaseapp.com",
@@ -14,17 +12,16 @@ const firebaseConfig = {
   appId: "1:554956085582:web:202a2b026efea2aadb261f"
 };
 
-
-//initialize firebase
+// Initialize firebase
 firebase.initializeApp(firebaseConfig);
 
-//initialize services
+// Initialize services
 const projectAuth = firebase.auth();
 const projectFirestore = firebase.firestore();
 const projectStorage = firebase.storage();
-//timestamp
-const timestamp = firebase.firestoreTimestamp;
 
+// Correct timestamp export
+const timestamp = firebase.firestore.Timestamp;
 
-//export services
+// Export services
 export { projectAuth, projectFirestore, projectStorage, timestamp };
