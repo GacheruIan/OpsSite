@@ -6,6 +6,7 @@ import { useAuthContext } from '../../hooks/useAuthContext'
 import { useFirestore } from '../../hooks/useFirestore'
 import { useHistory } from 'react-router-dom' // import useHistory for navigation
 import './Create.css' // import styles for the Create component
+import logo from "../../assets/temple.png" // import a logo image
 
 // styles
 import './Create.css'
@@ -44,6 +45,17 @@ export default function Create() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setFormError(null)
+    
+    // Validate due date is in the future
+    const selectedDate = new Date(dueDate)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0) // Reset time to start of day for accurate comparison
+    
+    if (selectedDate <= today) {
+      setFormError('Due date must be in the future')
+      return
+    }
+    
     if (!category) {
       setFormError('Please select a project category')
       return
@@ -83,22 +95,28 @@ export default function Create() {
     await addDocument(project) // call the addDocument function from useFirestore hook
     if (!response.error) {
       // reset form fields
-      history.push('/') // navigate to the home page after successful creation
+      history.push('/dashboard') // navigate to the dashboard after successful creation
     }
   }
 
   return (
-    <div className="create-form">
-      <h2 className="page-title">Create a new Project</h2>
+    <div className='create-container'>
+      <div className="create-form">
+      <h2 className="page-title">Create a New Project</h2>
+      <p className="form-description">
+        Fill out the form below to create a new project. Provide clear details to help your team understand the project requirements and objectives.
+      </p>
       <form onSubmit={handleSubmit}>
         <label>
-          <span>Project name:</span>
+          <span>Project Name:</span>
           <input
             required
             type="text"
             onChange={(e) => setName(e.target.value)}
             value={name}
+            placeholder="Enter a descriptive project name"
           />
+          <small className="field-description">Choose a clear, descriptive name that reflects the project's purpose</small>
         </label>
         <label>
           <span>Project Details:</span>
@@ -106,39 +124,59 @@ export default function Create() {
             required
             onChange={(e) => setDetails(e.target.value)}
             value={details}
+            placeholder="Describe the project scope, objectives, and key deliverables"
+            rows="4"
           ></textarea>
+          <small className="field-description">Provide comprehensive details about what the project aims to achieve</small>
         </label>
         <label>
-          <span>Set due date:</span>
+          <span>Due Date:</span>
           <input
             required
             type="date"
             onChange={(e) => setDueDate(e.target.value)}
             value={dueDate}
+            min={(() => {
+              const tomorrow = new Date()
+              tomorrow.setDate(tomorrow.getDate() + 1)
+              return tomorrow.toISOString().split('T')[0]
+            })()}
           />
+          <small className="field-description">Set a realistic deadline for project completion (must be a future date)</small>
         </label>
         <label>
-          <span>Project category:</span>
+          <span>Project Category:</span>
           <Select
             classNamePrefix="react-select"
             onChange={(option) => setCategory(option)}
-            options={categories}/*array of objects*/
- 
-             />
+            options={categories}
+            placeholder="Select a project category"
+            isClearable
+          />
+          <small className="field-description">Choose the category that best describes your project type</small>
         </label>
         <label>
-          <span>Assign to:</span>
+          <span>Assign Team Members:</span>
           <Select
             classNamePrefix="react-select"
             onChange={(option) => (setAssignedUsers(option))}
-            options={users} // This should be replaced with actual user options
-            isMulti // allows multiple selections
+            options={users}
+            isMulti
+            placeholder="Select team members to assign to this project"
+            isClearable
           />
+          <small className="field-description">Select the team members who will work on this project</small>
         </label>
 
-        <button className="btn">Add Project</button>
+        <button className="btn">Create Project</button>
         {formError && <div className="error">{formError}</div>}
       </form>
     </div>
+      <div className="create-logo">
+    <img src={logo} alt="Dummy Logo" />
+  </div>
+
+    </div>
+    
   )
 } 

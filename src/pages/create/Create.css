@@ -6,20 +6,54 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
   color: white;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  margin-left: 190px; /* adjust px value as needed */
+  margin: 2rem auto; /* center the form horizontally */
+  flex: 1 1 60%;
+  margin-left: 0 !important; /* Override the previous left margin */
+}
+/* Logo section styling */
+.create-logo {
+  flex: 1 1 40%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
+.create-logo img {
+  max-width: 60%;
+  margin-top: 60%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+.create-container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  max-width: 1200px;
+  margin: 2rem auto;
+  gap: 2rem;
+  padding: 0 2rem;
 }
 
 .create-form .page-title {
   font-size: 1.8rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   text-align: center;
   font-weight: 600;
+  font-family: cursive;
+}
+
+.form-description {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  opacity: 0.9;
 }
 
 .create-form label {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .create-form span {
@@ -39,6 +73,14 @@
   outline: none;
 }
 
+.field-description {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+  font-style: italic;
+}
+
 .create-form input:focus,
 .create-form textarea:focus,
 .create-form select:focus {
@@ -46,10 +88,11 @@
 }
 
 .create-form .btn {
-  display: inline-block;
-  margin-top: 1rem;
-  padding: 0.8rem 1.5rem;
-  font-size: 1rem;
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 1rem 1.5rem;
+  font-size: 1.1rem;
   font-weight: bold;
   color: white;
   background: rgba(255, 255, 255, 0.2);

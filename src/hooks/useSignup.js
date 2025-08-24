@@ -6,41 +6,42 @@ export const useSignup = () => {
   const [isCancelled, setIsCancelled] = useState(false)
   const [error, setError] = useState(null)
   const [isPending, setIsPending] = useState(false)
+  const [success, setSuccess] = useState(false)
   const { dispatch } = useAuthContext()
 
   const signup = async (email, password, displayName, thumbnail) => {
     setError(null)
     setIsPending(true)
+    setSuccess(false)
   
     try {
-      // signup,
-      const res = await projectAuth.createUserWithEmailAndPassword(email, password) //signuser up
+      // signup
+      const res = await projectAuth.createUserWithEmailAndPassword(email, password)
 
       if (!res) {
         throw new Error('Could not complete signup')
       }
       
       // upload userthumbnail
-      const uploadPath = `thumbnails/${res.user.uid}/${thumbnail.name}`//where to store in our bucket
+      const uploadPath = `thumbnails/${res.user.uid}/${thumbnail.name}`
       const img = await projectStorage.ref(uploadPath).put(thumbnail)
-      const imgUrl = await img.ref.getDownloadURL() //url of the uploaded image and use it on update profile
+      const imgUrl = await img.ref.getDownloadURL()
 
       // add display name to user
       await res.user.updateProfile({ displayName, photoURL: imgUrl })
 
-
-      // user document -> store current user state and store in firestore(database) users collection
-      // add user to firestore
-      // use doc method to create a document with the user id
-      // and set the user data response.user.data.set
+      // create user document in firestore
       await projectFirestore.collection('users').doc(res.user.uid).set({
-        online: true, //update to false when user logs out
-        displayName, // their display name
-        photoURL: imgUrl // their profile picture
-      }) // shows all users in the firestore database
+        online: false, // user is not online until they log in
+        displayName,
+        photoURL: imgUrl
+      })
       
-      // dispatch login action
-      dispatch({ type: 'LOGIN', payload: res.user })
+      // Sign out the user immediately after signup
+      await projectAuth.signOut()
+      
+      // Set success message
+      setSuccess(true)
 
       if (!isCancelled) {
         setIsPending(false)
@@ -59,5 +60,5 @@ export const useSignup = () => {
     return () => setIsCancelled(true)
   }, [])
 
-  return { signup, error, isPending }
+  return { signup, error, isPending, success }
 }

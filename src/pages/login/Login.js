@@ -37,6 +37,9 @@ export default function Login() {
       {!isPending && <button className="btn">Login</button>}
       {isPending && <button className="btn" disabled>loading...</button>}
       {error && <div className="error">{error}</div>}
+      <div className="forgot-password">
+        <a href="/reset-password">Forgot Password?</a>
+      </div>
     </form>
   )
 }
