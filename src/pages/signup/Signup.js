@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useHistory } from 'react-router-dom'
 import { useSignup } from '../../hooks/useSignup'
 
 // styles
@@ -10,12 +11,22 @@ export default function Signup() {
   const [displayName, setDisplayName] = useState('')
   const [thumbnail, setThumbnail] = useState(null)
   const [thumbnailError, setThumbnailError] = useState(null)
-  const { signup, isPending, error } = useSignup()
+  const { signup, isPending, error, success } = useSignup()
+  const history = useHistory()
   
   const handleSubmit = (e) => {
     e.preventDefault()
     signup(email, password, displayName, thumbnail)
   }
+
+  // Redirect to login page after successful signup
+  useEffect(() => {
+    if (success) {
+      setTimeout(() => {
+        history.push('/login')
+      }, 2000)
+    }
+  }, [success, history])
 
   const handleFileChange = (e) => {
     setThumbnail(null)
@@ -82,6 +93,7 @@ export default function Signup() {
       {!isPending && <button className="btn">Sign up</button>}
       {isPending && <button className="btn" disabled>loading...</button>}
       {error && <div className="error">{error}</div>}
+      {success && <div className="success">Account created successfully! Redirecting to login...</div>}
     </form>
   )
 } 
