@@ -20,7 +20,7 @@ export default function Sidebar() {
              <nav className="links">
                 <ul>
                     <li>
-                        <NavLink to="/">
+                        <NavLink to="/dashboard">
                             <img src={DashboardIcon} alt="dashboard icon" width={40} />
                             <span>Dashboard</span>
                         </NavLink>

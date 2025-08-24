@@ -3,14 +3,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /*4 columns 1 fraction */
   grid-gap: 20px;
+ 
 }
 .project-list a {
   background-color: #fff;
   padding: 16px;
   border-radius: 6px;
-  box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.05);
+  box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.4);
   text-decoration: none;
   color: inherit;
+  /* border: purple solid 1px; */
+}
+.project-list a:hover {
+  transform: scale(1.02);
 }
 .project-list h4 {
   font-size: 0.9em;
