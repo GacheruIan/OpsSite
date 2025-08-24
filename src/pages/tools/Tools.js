@@ -25,6 +25,7 @@ const Tools = () => {
   return (
     <div className="tools-container">
       <h1 className="tools-title">Tools & Technologies</h1>
+      
       <div className="tools-grid">
         {tools.map((tool, idx) => (
           <div

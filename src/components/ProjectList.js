@@ -17,11 +17,23 @@ export default function ProjectList({ projects }) {
                         <li key={user.photoURL}>
                             <Avatar src={user.photoURL} />
                         </li>          
-            
                 ))}
                 </ul>
             </div>
-
+            
+            {/* Comment indicator */}
+            {project.comments && project.comments.length > 0 && (
+              <div className="comment-indicator">
+                <span className="comment-badge">
+                  {project.comments.length} comment{project.comments.length !== 1 ? 's' : ''}
+                </span>
+                {project.comments.length > 0 && (
+                  <span className="new-comment-alert">
+                    New comment added
+                  </span>
+                )}
+              </div>
+            )}
           </Link>
         ))}
     </div>

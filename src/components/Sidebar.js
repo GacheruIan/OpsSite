@@ -5,6 +5,7 @@ import  HomeIcon from '../assets/home.svg'
 import  AboutIcon from '../assets/about.svg'
 import AddIcon from '../assets/add_icon.svg'
 import ToolsIcon from '../assets/tools.svg'
+import ReportsIcon from '../assets/activity_icon.svg'
 import Avatar from './Avatar'
 import { useAuthContext } from '../hooks/useAuthContext'
 
@@ -37,6 +38,10 @@ export default function Sidebar() {
                         <NavLink to="/tools">
                             <img src={ToolsIcon} alt="Tools page icon"width={40}/>
                             <span>Tech & Tools</span>
+                        </NavLink>
+                        <NavLink to="/reports">
+                            <img src={ReportsIcon} alt="Reports page icon" width={40}/>
+                            <span>Reports</span>
                         </NavLink>
                         ----------------------------
                          <NavLink to="/create">

@@ -2,6 +2,8 @@ import { useState, useEffect } from "react"
 import { timestamp } from "../../firebase/config"
 import { useAuthContext } from "../../hooks/useAuthContext"
 import { useFirestore } from "../../hooks/useFirestore"
+import Avatar from "../../components/Avatar"
+
 
 export default function ProjectComments({ project }) {
   const { user } = useAuthContext()
@@ -78,15 +80,20 @@ export default function ProjectComments({ project }) {
       {/* Display existing comments */}
       <div className="comments-list">
         {project.comments && project.comments.length > 0 ? (
-          project.comments.map(comment => (
+          project.comments.map((comment, index) => (
             <div key={comment.id} className="comment">
-              <div className="comment-header">
-                <span className="comment-author">{comment.displayName}</span>
-                <span className="comment-date">
-                  {comment.createdAt.toDate().toLocaleDateString()}
-                </span>
+              <div className="comment-avatar">
+                <Avatar src={comment.photoURL} />
               </div>
-              <div className="comment-content">{comment.content}</div>
+              <div className="comment-content-wrapper">
+                <div className="comment-header">
+                  <span className="comment-author">{comment.displayName}</span>
+                  <span className="comment-date">
+                    {comment.createdAt.toDate().toLocaleDateString()}
+                  </span>
+                </div>
+                <div className="comment-content">{comment.content}</div>
+              </div>
             </div>
           ))
         ) : (

@@ -8,6 +8,7 @@ import './App.css'
 import Dashboard from './pages/dashboard/Dashboard'
 import Create from './pages/create/Create'
 import Tools from "./pages/tools/Tools";
+import Reports from "./pages/reports/Reports";
 import About from './pages/about/About'
 import Home from './pages/home/Home'
 import Login from './pages/login/Login'
@@ -53,6 +54,10 @@ function App() {
               <Route path="/tools">
                 {!user && <Redirect to="/login" />}
                 {user && <Tools />}
+              </Route>
+              <Route path="/reports">
+                {!user && <Redirect to="/login" />}
+                {user && <Reports />}
               </Route>
               <Route path="/projects/:id">
                 {!user && <Redirect to="/login" />}
