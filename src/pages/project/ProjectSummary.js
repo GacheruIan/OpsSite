@@ -1,6 +1,7 @@
 import Avatar from "../../components/Avatar"
 import { useFirestore } from "../../hooks/useFirestore"
 import { useAuthContext } from "../../hooks/useAuthContext"
+import './Project.css'
 
 export default function ProjectSummary({ project}) {
 const { deleteDocument } = useFirestore('projects') // useFirestore hook to delete documents collection*/

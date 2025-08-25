@@ -3,7 +3,7 @@ import { timestamp } from "../../firebase/config"
 import { useAuthContext } from "../../hooks/useAuthContext"
 import { useFirestore } from "../../hooks/useFirestore"
 import Avatar from "../../components/Avatar"
-
+import './Project.css'
 
 export default function ProjectComments({ project }) {
   const { user } = useAuthContext()
